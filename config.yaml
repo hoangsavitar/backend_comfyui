@@ -1,0 +1,40 @@
+server:
+  public_base_url: http://127.0.0.1:8000
+  provider_api_key: ""
+
+comfyui:
+  base_url: http://127.0.0.1:8188
+  ws_url: ws://127.0.0.1:8188/ws
+
+database:
+  url: sqlite:///./data/tasks.sqlite3
+
+models:
+  chatfire-video-1:
+    media_type: video
+    workflow: workflows/selfhost/video_ltx.json
+    defaults:
+      fps: 24
+      width: 768
+      height: 1360
+      duration: 6
+
+  image-flux:
+    media_type: image
+    workflow: workflows/selfhost/image_flux.json
+    defaults:
+      width: 1024
+      height: 1024
+
+  audio-edge:
+    media_type: audio
+    workflow: workflows/selfhost/audio_tts_edge.json
+    defaults:
+      voice: vi-VN-HoaiMyNeural
+      speed: 1.0
+
+  audio-qwen3:
+    media_type: audio
+    workflow: workflows/selfhost/audio_qwen3_voice_design.json
+    defaults:
+      filename_prefix: audio/qwen3_voice

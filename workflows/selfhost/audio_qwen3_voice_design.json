@@ -1,0 +1,77 @@
+﻿{
+    "4":  {
+              "inputs":  {
+                             "text":  [
+                                          "5",
+                                          0
+                                      ],
+                             "instruct":  [
+                                              "6",
+                                              0
+                                          ],
+                             "model_choice":  "1.7B",
+                             "device":  "auto",
+                             "precision":  "fp32",
+                             "language":  "English",
+                             "seed":  357858196780125,
+                             "max_new_tokens":  2048,
+                             "top_p":  0.8,
+                             "top_k":  20,
+                             "temperature":  1,
+                             "repetition_penalty":  1.05,
+                             "attention":  "auto",
+                             "unload_model_after_generate":  false
+                         },
+              "class_type":  "FB_Qwen3TTSVoiceDesign",
+              "_meta":  {
+                            "title":  "Qwen3-TTS VoiceDesign"
+                        }
+          },
+    "5":  {
+              "inputs":  {
+                             "positive":  "Ice cream, delicious free ice cream here! - This car\u0027s headlights are so weird."
+                         },
+              "class_type":  "easy positive",
+              "_meta":  {
+                            "title":  "$text.positive!"
+                        }
+          },
+    "6":  {
+              "inputs":  {
+                             "positive":  "Female voice. Warm, natural, and easy-to-listen storytelling tone. Smooth modern movie recap narration style. Clear pronunciation with a calm and engaging delivery. Medium-fast pacing around 180 to 210 words per minute. Conversational and immersive, like a friendly narrator explaining a story naturally. Gentle emotional variation, soft tone, relaxed rhythm, minimal pauses, and no exaggerated energy. Cinematic but comfortable for long listening. Clean studio microphone quality."
+                         },
+              "class_type":  "easy positive",
+              "_meta":  {
+                            "title":  "2. Voice Direction"
+                        }
+          },
+    "8":  {
+              "inputs":  {
+                             "filename_prefix":  "audio/voice",
+                             "quality":  "V0",
+                             "audioUI":  "/api/view?filename=voice_00519_.mp3\u0026type=output\u0026subfolder=audio\u0026rand=0.2715761650448578",
+                             "audio":  [
+                                           "13",
+                                           0
+                                       ]
+                         },
+              "class_type":  "SaveAudioMP3",
+              "_meta":  {
+                            "title":  "$filename_prefix.filename_prefix"
+                        }
+          },
+    "13":  {
+               "inputs":  {
+                              "purge_cache":  true,
+                              "purge_models":  true,
+                              "anything":  [
+                                               "4",
+                                               0
+                                           ]
+                          },
+               "class_type":  "LayerUtility: PurgeVRAM V2",
+               "_meta":  {
+                             "title":  "LayerUtility: Purge VRAM V2"
+                         }
+           }
+}

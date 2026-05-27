@@ -1,0 +1,6 @@
+data/*.sqlite3
+*.log
+server*.log
+.venv/
+__pycache__/
+

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api.chatfire_video import executor as chatfire_executor
@@ -59,6 +60,62 @@ def test_media_create_generation_returns_queued(monkeypatch):
 
     assert response.status_code == 200
     assert response.json() == {"id": "task-api-media", "task_id": "task-api-media", "status": "queued"}
+
+
+def test_media_rejects_more_than_five_reference_images():
+    client = TestClient(app)
+
+    response = client.post(
+        "/v1/media/generations",
+        json={
+            "model": "image-flux2-reference",
+            "prompt": "a cat",
+            "reference_images": ["a"] * 6,
+        },
+    )
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("reference_count", range(6))
+def test_media_accepts_zero_to_five_reference_images(monkeypatch, reference_count):
+    captured = {}
+
+    async def fake_submit(request):
+        captured["reference_count"] = len(request.reference_images)
+        return f"task-{reference_count}r"
+
+    monkeypatch.setattr(media_executor, "submit", fake_submit)
+    client = TestClient(app)
+
+    response = client.post(
+        "/v1/media/generations",
+        json={
+            "model": "image-flux2-reference",
+            "prompt": "a cat",
+            "reference_images": ["aW1hZ2U="] * reference_count,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["id"] == f"task-{reference_count}r"
+    assert captured["reference_count"] == reference_count
+
+
+def test_flux2_variant_rejects_legacy_single_image_field():
+    client = TestClient(app)
+
+    response = client.post(
+        "/v1/media/generations",
+        json={
+            "model": "image-flux2-reference",
+            "prompt": "a cat",
+            "image_url": "https://example.com/cat.png",
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "use_reference_images_for_workflow_variants"
 
 
 def test_get_chatfire_completed_task_returns_video_url():

@@ -9,7 +9,8 @@ from app.api.helpers import first_artifact, task_payload
 from app.core.auth import require_api_key
 from app.core.comfy_client import ComfyClient
 from app.core.config import settings
-from app.core.model_registry import ModelNotFoundError
+from app.core.media_executor import MediaRequestError
+from app.core.model_registry import ModelNotFoundError, WorkflowVariantNotFoundError
 from app.core.runtime import executor, store
 from app.schemas.media import MediaGenerationRequest
 
@@ -26,6 +27,10 @@ async def media_generations(
         task_id = await executor.submit(body)
     except ModelNotFoundError as exc:
         raise HTTPException(status_code=404, detail="model_not_found") from exc
+    except WorkflowVariantNotFoundError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except MediaRequestError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"id": task_id, "task_id": task_id, "status": "queued"}
 
 

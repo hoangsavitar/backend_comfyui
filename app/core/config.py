@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -26,8 +26,17 @@ class DatabaseConfig(BaseModel):
 
 class ModelConfig(BaseModel):
     media_type: str
-    workflow: str
+    workflow: str | None = None
+    workflow_variants: dict[int, str] = Field(default_factory=dict)
     defaults: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def validate_workflow_source(self):
+        if bool(self.workflow) == bool(self.workflow_variants):
+            raise ValueError("model_requires_exactly_one_workflow_source")
+        if any(reference_count < 0 for reference_count in self.workflow_variants):
+            raise ValueError("workflow_variant_count_must_be_non_negative")
+        return self
 
 
 class AppConfig(BaseModel):

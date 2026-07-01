@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import BaseModel, Field
 
@@ -38,6 +38,7 @@ class MediaGenerationRequest(BaseModel):
     text: str | None = None
     image: str | None = None
     image_url: str | None = None
+    reference_images: list[Annotated[str, Field(min_length=1)]] = Field(default_factory=list, max_length=5)
     audio: str | None = None
     audio_url: str | None = None
     video: str | None = None

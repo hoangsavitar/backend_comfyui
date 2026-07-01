@@ -1,0 +1,353 @@
+{
+  "6": {
+    "inputs": {
+      "text": "Reference map:\nImage 1 is the alley background reference. Use it for architecture, wet asphalt, neon lighting, wall texture, signage color, and urban mood only.\nImage 2 is Arthur Thorne (present). Preserve his face shape, hairstyle, clothing, age, and body silhouette.\nImage 3 is Artie (past). Preserve his face shape, hairstyle, clothing, younger age, and body silhouette.\nHighest priority:\n- Keep Arthur Thorne's face consistent with Image 2.\n- Keep Artie's face consistent with Image 3.\n- Arthur and Artie must have clearly distinct facial identities.\n- Artie must not drift toward Arthur's facial features.\n\nCreate a 9:16 vertical modern webtoon shot.\n\nArthur Thorne stands on the left side of the frame, facing right toward Artie. Artie stands on the right side of the frame, facing Arthur, slightly leaning forward with one hand raised in a neutral questioning gesture. Arthur keeps both hands at his sides, with a focused expression and subtle shoulder tension. Artie has wide eyes and initial confusion, not terror.\n\nCamera and composition: medium shot, eye-level camera, both characters visible from waist up, clear left-right spacing, alley depth receding behind them, shallow depth of field, background slightly blurred but still recognizable.\n\nEnvironment: narrow alley behind a convenience store at 12:15 AM, damp asphalt with violet neon reflections, exposed brick walls, faint graffiti, dumpster, rotting cardboard debris, small puddles, dripping pipes, long shadows.\n\nLighting and palette: flickering violet neon from convenience-store signage, electric blue rim light, charcoal grey shadows, humid night atmosphere, cool neon palette.\n\nStyle: modern urban webtoon, crisp vector line-art, clean expressive faces, controlled cinematic lighting, detailed but not cluttered background.\n\nPreservation rules: keep Arthur and Artie’s facial features, hair, clothing design, relative age, and identity consistent with their reference images. Use the alley reference only for environment, lighting, and color palette.",
+      "clip": [
+        "38",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "$prompt.text!"
+    }
+  },
+  "8": {
+    "inputs": {
+      "samples": [
+        "13",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "9": {
+    "inputs": {
+      "filename_prefix": "Flux2",
+      "images": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "$filename_prefix.filename_prefix"
+    }
+  },
+  "10": {
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE"
+    }
+  },
+  "12": {
+    "inputs": {
+      "unet_name": "flux2_dev_fp8mixed.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model"
+    }
+  },
+  "13": {
+    "inputs": {
+      "noise": [
+        "25",
+        0
+      ],
+      "guider": [
+        "22",
+        0
+      ],
+      "sampler": [
+        "16",
+        0
+      ],
+      "sigmas": [
+        "48",
+        0
+      ],
+      "latent_image": [
+        "47",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "16": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "22": {
+    "inputs": {
+      "model": [
+        "62",
+        0
+      ],
+      "conditioning": [
+        "66",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "BasicGuider"
+    }
+  },
+  "25": {
+    "inputs": {
+      "noise_seed": 1125278025802746
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "$seed.noise_seed"
+    }
+  },
+  "26": {
+    "inputs": {
+      "guidance": 4,
+      "conditioning": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "FluxGuidance",
+    "_meta": {
+      "title": "FluxGuidance"
+    }
+  },
+  "38": {
+    "inputs": {
+      "clip_name": "mistral_3_small_flux2_fp4_mixed.safetensors",
+      "type": "flux2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP"
+    }
+  },
+  "39": {
+    "inputs": {
+      "conditioning": [
+        "43",
+        0
+      ],
+      "latent": [
+        "40",
+        0
+      ]
+    },
+    "class_type": "ReferenceLatent",
+    "_meta": {
+      "title": "ReferenceLatent"
+    }
+  },
+  "40": {
+    "inputs": {
+      "pixels": [
+        "41",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE Encode"
+    }
+  },
+  "41": {
+    "inputs": {
+      "upscale_method": "area",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "42",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "ImageScaleToTotalPixels"
+    }
+  },
+  "42": {
+    "inputs": {
+      "image": "pasted/image (2958).png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "$input_image_1.image!"
+    }
+  },
+  "43": {
+    "inputs": {
+      "conditioning": [
+        "26",
+        0
+      ],
+      "latent": [
+        "44",
+        0
+      ]
+    },
+    "class_type": "ReferenceLatent",
+    "_meta": {
+      "title": "ReferenceLatent"
+    }
+  },
+  "44": {
+    "inputs": {
+      "pixels": [
+        "45",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE Encode"
+    }
+  },
+  "45": {
+    "inputs": {
+      "upscale_method": "area",
+      "megapixels": 3.57,
+      "resolution_steps": 1,
+      "image": [
+        "46",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "ImageScaleToTotalPixels"
+    }
+  },
+  "46": {
+    "inputs": {
+      "image": "pasted/image (2959).png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "$input_image_2.image!"
+    }
+  },
+  "47": {
+    "inputs": {
+      "width": 768,
+      "height": 1376,
+      "batch_size": 1
+    },
+    "class_type": "EmptyFlux2LatentImage",
+    "_meta": {
+      "title": "$width.width|$height.height"
+    }
+  },
+  "48": {
+    "inputs": {
+      "steps": 20,
+      "width": 768,
+      "height": 1376
+    },
+    "class_type": "Flux2Scheduler",
+    "_meta": {
+      "title": "$width.width|$height.height"
+    }
+  },
+  "62": {
+    "inputs": {
+      "sage_attention": "auto",
+      "allow_compile": false,
+      "model": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "PathchSageAttentionKJ",
+    "_meta": {
+      "title": "Patch Sage Attention KJ"
+    }
+  },
+  "64": {
+    "inputs": {
+      "upscale_method": "area",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "67",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "ImageScaleToTotalPixels"
+    }
+  },
+  "65": {
+    "inputs": {
+      "pixels": [
+        "64",
+        0
+      ],
+      "vae": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE Encode"
+    }
+  },
+  "66": {
+    "inputs": {
+      "conditioning": [
+        "39",
+        0
+      ],
+      "latent": [
+        "65",
+        0
+      ]
+    },
+    "class_type": "ReferenceLatent",
+    "_meta": {
+      "title": "ReferenceLatent"
+    }
+  },
+  "67": {
+    "inputs": {
+      "image": "pasted/image (2960).png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "$input_image_3.image!"
+    }
+  }
+}

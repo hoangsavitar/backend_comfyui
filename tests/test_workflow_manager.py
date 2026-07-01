@@ -40,6 +40,20 @@ def test_patch_workflow_by_tags_does_not_depend_on_node_id():
     assert workflow["random-node"]["inputs"]["value"] == "old"
 
 
+def test_patch_workflow_supports_multiple_tags_on_one_node():
+    workflow = {
+        "size-node": {
+            "inputs": {"width": 512, "height": 512},
+            "_meta": {"title": "$width.width|$height.height"},
+        }
+    }
+
+    patched = WorkflowManager().patch_by_tags(workflow, {"width": 768, "height": 1376})
+
+    assert patched["size-node"]["inputs"] == {"width": 768, "height": 1376}
+    assert [tag.param_name for tag in WorkflowManager().scan_tags(workflow)] == ["width", "height"]
+
+
 def test_missing_required_param_fails_clearly():
     workflow = {
         "1": {

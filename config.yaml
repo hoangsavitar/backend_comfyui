@@ -26,6 +26,20 @@ models:
       width: 1024
       height: 1024
 
+  image-flux2-reference:
+    media_type: image
+    workflow_variants:
+      0: workflows/selfhost/image_flux2_reference_0r.json
+      1: workflows/selfhost/image_flux2_reference_1r.json
+      2: workflows/selfhost/image_flux2_reference_2r.json
+      3: workflows/selfhost/image_flux2_reference_3r.json
+      4: workflows/selfhost/image_flux2_reference_4r.json
+      5: workflows/selfhost/image_flux2_reference_5r.json
+    defaults:
+      width: 768
+      height: 1376
+      filename_prefix: image/flux2_reference
+
   audio-edge:
     media_type: audio
     workflow: workflows/selfhost/audio_tts_edge.json

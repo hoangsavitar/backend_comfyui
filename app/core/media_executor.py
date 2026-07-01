@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import random
 import uuid
+from pathlib import Path
 from typing import Any
 
 from app.core.asset_manager import AssetManager
@@ -12,7 +13,7 @@ from app.core.model_registry import ModelRegistry
 from app.core.output_extractor import OutputExtractor
 from app.core.task_store import TaskStore
 from app.core.workflow_manager import WorkflowManager
-from app.schemas.media import MediaArtifact, MediaGenerationRequest, TaskState
+from app.schemas.media import MediaArtifact, MediaGenerationRequest, MediaType, TaskState
 
 
 def duration_to_length(duration_seconds: int | float, fps: int) -> int:
@@ -37,6 +38,10 @@ def apply_size(width: int, height: int, size: str | None) -> tuple[int, int]:
     return max(64, int(round(longer * ratio))), max(64, longer)
 
 
+class MediaRequestError(ValueError):
+    pass
+
+
 class MediaExecutor:
     def __init__(
         self,
@@ -51,12 +56,24 @@ class MediaExecutor:
         self.output_extractor = output_extractor or OutputExtractor()
 
     async def submit(self, request: MediaGenerationRequest) -> str:
-        model_config, media_type, _ = self.registry.resolve(request.model)
+        reference_count = len(request.reference_images)
+        model_config, media_type, workflow_path = self.registry.resolve(request.model, reference_count)
+        if model_config.workflow_variants and (request.image or request.image_url):
+            raise MediaRequestError("use_reference_images_for_workflow_variants")
         params = self._build_params(model_config.defaults, request)
         task_id = str(uuid.uuid4())
-        self.store.create(task_id, request.model, media_type, request.model_dump())
-        asyncio.create_task(self._run(task_id, request.model, params))
+        self.store.create(task_id, request.model, media_type, self._request_for_storage(request))
+        asyncio.create_task(self._run(task_id, workflow_path, media_type, params))
         return task_id
+
+    @staticmethod
+    def _request_for_storage(request: MediaGenerationRequest) -> dict[str, Any]:
+        stored = request.model_dump()
+        stored["reference_images"] = [
+            source if source.startswith(("http://", "https://")) else "[inline_asset]"
+            for source in request.reference_images
+        ]
+        return stored
 
     def _build_params(self, defaults: dict[str, Any], request: MediaGenerationRequest) -> dict[str, Any]:
         params = dict(defaults)
@@ -83,11 +100,16 @@ class MediaExecutor:
         params.setdefault("filename_prefix", f"{params.get('model', 'media')}/{uuid.uuid4().hex[:8]}")
         return params
 
-    async def _run(self, task_id: str, model_name: str, params: dict[str, Any]) -> None:
+    async def _run(
+        self,
+        task_id: str,
+        workflow_path: Path,
+        media_type: MediaType,
+        params: dict[str, Any],
+    ) -> None:
         self.store.update(task_id, status=TaskState.running, progress=0.01)
         client = ComfyClient(settings.comfyui.base_url, settings.comfyui.ws_url)
         try:
-            model_config, media_type, workflow_path = self.registry.resolve(model_name)
             params = await AssetManager(client).prepare_inputs(params)
             workflow = self.workflow_manager.load(workflow_path)
             patched = self.workflow_manager.patch_by_tags(workflow, params)

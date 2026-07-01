@@ -37,18 +37,20 @@ class WorkflowManager:
             title = str(node.get("_meta", {}).get("title", ""))
             if not title.startswith("$"):
                 continue
-            match = TAG_PATTERN.match(title)
-            if not match:
-                raise WorkflowTagError(f"invalid_workflow_tag:{title}")
-            tags.append(
-                WorkflowTag(
-                    node_id=str(node_id),
-                    param_name=match.group("param"),
-                    input_name=match.group("input"),
-                    required=bool(match.group("required")),
-                    title=title,
+            for raw_tag in title.split("|"):
+                tag_title = raw_tag.strip()
+                match = TAG_PATTERN.match(tag_title)
+                if not match:
+                    raise WorkflowTagError(f"invalid_workflow_tag:{tag_title}")
+                tags.append(
+                    WorkflowTag(
+                        node_id=str(node_id),
+                        param_name=match.group("param"),
+                        input_name=match.group("input"),
+                        required=bool(match.group("required")),
+                        title=tag_title,
+                    )
                 )
-            )
         return tags
 
     def patch_by_tags(self, workflow: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:

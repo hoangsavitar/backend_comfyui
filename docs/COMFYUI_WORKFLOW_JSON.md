@@ -75,6 +75,14 @@ $prompt.value!
 
 Neu tag khong co `!`, backend chi patch khi request/config co gia tri. Neu khong co, no giu nguyen gia tri cu trong workflow.
 
+Neu mot node co nhieu field can patch, noi cac tag bang dau `|`:
+
+```text
+$width.width|$height.height
+```
+
+Backend se patch ca `inputs.width` va `inputs.height` tren cung node. Cu phap tag don cu van hoat dong.
+
 Vi du optional:
 
 ```text
@@ -100,6 +108,8 @@ Video:
 
 ```text
 $input_image.image
+$input_image_1.image
+$input_image_2.image
 $fps.value
 $duration.value
 $length.value
@@ -133,6 +143,8 @@ Giai thich cac tag quan trong:
 | `$length.value` | So frame video | `inputs.value` |
 | `$seed.value` | Seed | `inputs.value` |
 | `$input_image.image` | LoadImage node | `inputs.image` |
+| `$input_image_1.image!` | LoadImage reference thu nhat | `inputs.image` |
+| `$input_image_2.image!` | LoadImage reference thu hai | `inputs.image` |
 | `$input_audio.audio` | Audio input node | `inputs.audio` |
 | `$filename_prefix.filename_prefix` | Save node | `inputs.filename_prefix` |
 
@@ -186,6 +198,39 @@ Vi du node prompt:
   }
 }
 ```
+
+### Workflow Flux2 co 0-5 anh reference
+
+Moi so luong anh co graph `ReferenceLatent` khac nhau, nen backend dung mot workflow rieng cho tung bien the 0r-5r. Client van chi goi model `image-flux2-reference`; backend dem `reference_images` va tu chon file.
+
+Tag bat buoc trong moi workflow Flux2:
+
+```text
+$prompt.text!
+$seed.noise_seed
+$filename_prefix.filename_prefix
+$width.width|$height.height
+```
+
+Moi node `LoadImage` dung tag theo dung thu tu:
+
+```text
+$input_image_1.image!
+$input_image_2.image!
+...
+$input_image_5.image!
+```
+
+`reference_images[0]` patch vao `input_image_1`, `reference_images[1]` patch vao `input_image_2`, va tiep tuc nhu vay. Khong su dung node ID de chon input luc runtime.
+
+Sau khi workflow hoan tat, `SaveImage` phai dua output vao ComfyUI history duoi key `images`. Backend chuyen moi output thanh artifact va cung cap:
+
+```text
+GET /v1/media/task/{task_id}
+GET /v1/media/file/{task_id}/{artifact_id}
+```
+
+Task response co `artifacts`, dong thoi anh dau tien duoc gan vao field `image_url`. Client khong can goi truc tiep ComfyUI `/view`.
 
 Vi du width/height:
 

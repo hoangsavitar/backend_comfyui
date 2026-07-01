@@ -44,18 +44,21 @@ Da implement:
 - Output extractor cho image/video/audio.
 - Workflow video LTX da convert tag.
 - Workflow audio Qwen3 VoiceDesign da them va test that voi ComfyUI.
+- Flux2 image generation tu dong chon workflow theo 0-5 reference images.
 - Docs va tests.
 
 Da test unit/API mock:
 
 ```text
-12 passed
+37 passed
 ```
 
 Da test end-to-end voi ComfyUI that:
 
 - Video `chatfire-video-1`: completed, tra `video/mp4`.
 - Audio `audio-qwen3`: completed, tra `audio/mpeg`.
+- Flux2 `image-flux2-reference` voi 0, 1 va 2 reference images: completed, tra image artifact va `image_url`.
+- Flux2 3 reference images da queue va patch dung ba `LoadImage`, sau do duoc interrupt/cancelled theo yeu cau; 4r va 5r chua chay E2E.
 
 Backend dang duoc test o:
 
@@ -93,6 +96,12 @@ backend_comfyui_v2/
     selfhost/
       video_ltx.json
       image_flux.json
+      image_flux2_reference_0r.json
+      image_flux2_reference_1r.json
+      image_flux2_reference_2r.json
+      image_flux2_reference_3r.json
+      image_flux2_reference_4r.json
+      image_flux2_reference_5r.json
       audio_tts_edge.json
       audio_qwen3_voice_design.json
   docs/
@@ -147,6 +156,20 @@ models:
     defaults:
       width: 1024
       height: 1024
+
+  image-flux2-reference:
+    media_type: image
+    workflow_variants:
+      0: workflows/selfhost/image_flux2_reference_0r.json
+      1: workflows/selfhost/image_flux2_reference_1r.json
+      2: workflows/selfhost/image_flux2_reference_2r.json
+      3: workflows/selfhost/image_flux2_reference_3r.json
+      4: workflows/selfhost/image_flux2_reference_4r.json
+      5: workflows/selfhost/image_flux2_reference_5r.json
+    defaults:
+      width: 768
+      height: 1376
+      filename_prefix: image/flux2_reference
 
   audio-edge:
     media_type: audio
@@ -216,6 +239,25 @@ Luu y workflow Qwen3:
 - Node `2. Voice Direction` dang giu nguyen text mac dinh trong JSON.
 - Neu muon doi giong doc thi sua text trong node `2. Voice Direction`.
 - Neu sau nay muon client truyen voice direction qua API, doi title node do thanh `$voice_direction.positive` va gui trong `extra`.
+
+Flux2 reference:
+
+```text
+backend_comfyui_v2/workflows/selfhost/image_flux2_reference_0r.json
+...
+backend_comfyui_v2/workflows/selfhost/image_flux2_reference_5r.json
+```
+
+Model `image-flux2-reference` dem `reference_images` va chon bien the cung so. Cac workflow dung tag `$input_image_1.image!` den `$input_image_5.image!`; kich thuoc dung multi-tag `$width.width|$height.height` tren ca latent va scheduler.
+
+Output Flux2 dung generic media API:
+
+```text
+GET /v1/media/task/{task_id}
+GET /v1/media/file/{task_id}/{artifact_id}
+```
+
+Task completed tra `artifacts` va shortcut `image_url`, tuong tu audio tra `audio_url`. File endpoint proxy ComfyUI `/view` va tra MIME type cua artifact.
 
 ## 6. API
 
@@ -400,6 +442,7 @@ Generic request model:
   "text": "string | null",
   "image": "base64/data-uri | null",
   "image_url": "url | null",
+  "reference_images": ["url | data-uri | base64", "... toi da 5 anh"],
   "audio": "base64/data-uri | null",
   "audio_url": "url | null",
   "video": "base64/data-uri | null",
@@ -466,6 +509,8 @@ Backend se lay `request.text` va ghi vao:
 ```text
 node["inputs"]["positive"]
 ```
+
+Mot node co the patch nhieu field bang multi-tag, vi du `$width.width|$height.height`. Tag don cu van tuong thich.
 
 Neu tag co `!` ma khong co gia tri, task fail voi:
 
@@ -540,7 +585,7 @@ cd backend_comfyui
 Ket qua gan nhat:
 
 ```text
-12 passed in 0.44s
+37 passed
 ```
 
 End-to-end voi ComfyUI that:
